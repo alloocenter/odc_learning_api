@@ -1,0 +1,154 @@
+package com.odc.aws_learning.auth.service.impl;
+
+import com.odc.aws_learning.app.constante.UploadLink;
+import com.odc.aws_learning.app.service.SendEmailService;
+import com.odc.aws_learning.app.service.UploadFileService;
+import com.odc.aws_learning.auth.dao.request.SignUpRequest;
+import com.odc.aws_learning.auth.dao.request.SigninRequest;
+import com.odc.aws_learning.auth.dao.request.UpdatePass;
+import com.odc.aws_learning.auth.dao.response.JwtAuthenticationResponse;
+import com.odc.aws_learning.auth.entities.Role;
+import com.odc.aws_learning.auth.entities.User;
+import com.odc.aws_learning.auth.repository.UserRepository;
+import com.odc.aws_learning.auth.service.AuthenticationService;
+import com.odc.aws_learning.auth.service.JwtService;
+import com.odc.aws_learning.base.response.CResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class AuthenticationServiceImpl implements AuthenticationService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+    private final AuthenticationManager authenticationManager;
+    private final UploadFileService uploadFileService;
+    private final SendEmailService sendEmailService;
+
+    @Override
+    public CResponse<JwtAuthenticationResponse> signup(SignUpRequest request, MultipartFile avatar) {
+        request.setRole(Role.USER);
+       try {
+           if (request.getId() != null) {
+               Optional<User> userOptional = userRepository.findById(request.getId());
+               if (userOptional.isPresent()) {
+                   // update user
+                   User oldUser = userOptional.get();
+
+                   oldUser.setRole(request.getRole());
+                   oldUser.setFullName(request.getFullName());
+                   oldUser.setPhone(request.getPhone());
+                   oldUser.setEmail(request.getPhone());
+//                   oldUser.setFirstName(request.getFirstName());
+                   oldUser.setAdmin(true);
+                   oldUser.setActivate(true);
+                   oldUser.setPassword(passwordEncoder.encode(request.getPassword()));
+
+                   if (avatar != null) {
+                       // update avatar
+                       oldUser.setAvatar(uploadFileService.updateFile(avatar, UploadLink.DOWNLOAD_LINK, oldUser.getAvatar()));
+                   }
+
+                   Optional<User> userOptionalFounForExistMail = userRepository.findByEmail(request.getEmail());
+                   if (userOptionalFounForExistMail.isPresent()) {
+                       return CResponse.error("Cette adresse email est déjà utilisée pour un autre compte");
+                   }
+                   userRepository.save(oldUser);
+                   var jwt = jwtService.generateToken(oldUser);
+                   JwtAuthenticationResponse authenticationResponse = JwtAuthenticationResponse.builder().token(jwt).user(oldUser).build();
+                   return CResponse.success(authenticationResponse, "Authentification réussie");
+               }
+           }
+
+//           if (avatar == null) {
+//               return CResponse.error("Veuillez charger une photo de l'utilisateur");
+//           }
+           // save new user
+           User user = new User();
+           user.setRole(request.getRole());
+           user.setFullName(request.getFullName());
+           user.setPhone(request.getPhone());
+           user.setEmail(request.getPhone());
+//           user.setFirstName(request.getFirstName());
+           user.setAdmin(true);
+           user.setActivate(true);
+           user.setPassword(passwordEncoder.encode(request.getPassword()));
+           if (avatar != null) {
+               user.setAvatar(uploadFileService.uploadFile(avatar, UploadLink.DOWNLOAD_LINK + "/avatar"));
+           }
+
+           userRepository.save(user);
+           var jwt = jwtService.generateToken(user);
+           JwtAuthenticationResponse authenticationResponse = JwtAuthenticationResponse.builder().token(jwt).user(user).build();
+           return CResponse.success(authenticationResponse, "Création de l'utilisateur réussie");
+       } catch (Exception e) {
+           System.err.println(e);
+           return CResponse.error("Erreur de création de compte");
+       }
+    }
+
+    @Override
+    public CResponse<?> updatePassword(UpdatePass updatePass) {
+        try {
+            Optional<User> applicationUser = userRepository.findByEmail(updatePass.getUsername());
+            if (applicationUser.isPresent()) {
+                Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(updatePass.getUsername(), updatePass.getPass1()));
+                System.out.println("auth value: " + authentication);
+
+                applicationUser.get().setPassword(passwordEncoder.encode(updatePass.getPass2()));
+                userRepository.save(applicationUser.get());
+                return CResponse.success(null, "Mot de passe modifié avec succès.");
+            }
+            return CResponse.error("Cet utilisateur n'existe pas");
+        } catch (Exception e) {
+            System.err.println(e);
+            return CResponse.error("Modification du mot de passe échoué. Merci de vérifier si l'ancien mot de passe est correct");
+        }
+    }
+
+    @Override
+    public CResponse<JwtAuthenticationResponse> signin(SigninRequest request) {
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
+        var user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
+        var jwt = jwtService.generateToken(user);
+        JwtAuthenticationResponse authenticationResponse = JwtAuthenticationResponse.builder().token(jwt).user(user).build();
+        return CResponse.success(authenticationResponse, "Authentification réussie");
+    }
+
+    String makePassword(int qoutas) {
+        String passArray = "qwertyuiopasdfgghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM!@#$%^&*0123456789";
+        int charactersLength = passArray.length();
+        String result = "";
+        for (int i = 0; i < qoutas; i++) {
+            result += passArray.charAt((int) Math.floor(Math.random() * charactersLength));
+        }
+        return result;
+    }
+
+    public CResponse<?> forgetPass(String username) {
+        try {
+            Optional<User> applicationUser = userRepository.findByEmail(username);
+            if (applicationUser.isPresent()) {
+                String newPass = makePassword(6);
+                applicationUser.get().setPassword(passwordEncoder.encode(newPass));
+                userRepository.save(applicationUser.get());
+                sendEmailService.sendEmailWithAttachment(applicationUser.get().getEmail(), newPass, "LOGIS NOUVEAU MOT DE PASSE");
+                return CResponse.success(applicationUser.get().getEmail(), "Nous vous avons envoyé un email contenant votre nouveau mot de passe.");
+            }
+            return CResponse.error("Cet utilisateur n'existe pas.");
+
+        } catch (Exception e) {
+            return CResponse.error("Erreur de rénitialisation de mot de passe.");
+        }
+    }
+}

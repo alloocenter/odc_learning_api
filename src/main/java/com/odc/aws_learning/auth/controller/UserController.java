@@ -1,0 +1,28 @@
+package com.odc.aws_learning.auth.controller;
+
+import com.odc.aws_learning.auth.service.UserService;
+import com.odc.aws_learning.base.response.CResponse;
+import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+
+@RestController
+@RequestMapping("/users")
+@AllArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @GetMapping("/get-all/{page}/{size}")
+    public CResponse<?> getAll(@PathVariable int page, @PathVariable int size) {
+        return userService.getAll(page, size);
+    }
+
+    @GetMapping("/check/{phone}")
+    public CResponse<?> checkUserByPhone(@PathVariable String phone) {
+        return userService.checkUserByPhone(phone);
+    }
+}
