@@ -49,7 +49,7 @@ public class CoursesService {
     }*/
 
     // Ajouter un nouveau cours avec une image
-    public void addCourseWithImage(String title, String description, String status, MultipartFile image) throws IOException {
+    public void addCourseWithImage(Courses courses, MultipartFile image) throws IOException {
         // Générer un nom de fichier unique pour éviter les conflits de noms
         String fileName = UUID.randomUUID().toString() + "_" + image.getOriginalFilename();
         // Construire le chemin complet du fichier
@@ -59,15 +59,15 @@ public class CoursesService {
         Files.write(Paths.get(filePath), image.getBytes());
 
         // Créer un nouvel objet Course avec les détails fournis
-        Courses course = new Courses();
+        /*Courses course = new Courses();
         course.setTitle(title);
-        course.setDescription(description);
+        course.setDescription(description);*/
 
         // Enregistrer le chemin de l'image
-        course.setImagePath(fileName);
+        courses.setImagePath(fileName);
 
         // Enregistrer le cours dans la base de données
-        coursesRepository.save(course);
+        coursesRepository.save(courses);
     }
 
     // Récupérer tous les cours
@@ -82,22 +82,22 @@ public class CoursesService {
     }
 
     // Mettre à jour un cours existant
-    public void updateCourse(Long id, String title, String description, String status, MultipartFile image) throws IOException {
-        Courses course = getCourseById(id);
-        if (course != null) {
+    public void updateCourse(Courses courses, MultipartFile image) throws IOException {
+        Courses existingCourse = getCourseById(courses.getId());
+        if (existingCourse != null) {
             // Si une nouvelle image est fournie, la mettre à jour
             if (!image.isEmpty()) {
                 String fileName = UUID.randomUUID().toString() + "_" + image.getOriginalFilename();
                 String filePath = uploadDir + File.separator + fileName;
                 Files.write(Paths.get(filePath), image.getBytes());
-                course.setImagePath(fileName);
+                existingCourse.setImagePath(fileName);
             }
             // Mettre à jour les autres informations du cours
-            course.setTitle(title);
-            course.setDescription(description);
+            existingCourse.setTitle(courses.getTitle());
+            existingCourse.setDescription(courses.getDescription());
 
             // Enregistrer les modifications dans la base de données
-            coursesRepository.save(course);
+            coursesRepository.save(existingCourse);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.odc.aws_learning.app.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.odc.aws_learning.app.entity.Courses;
 import com.odc.aws_learning.app.service.CoursesService;
 import com.odc.aws_learning.base.response.CResponse;
@@ -24,18 +25,18 @@ public class CoursesController {
 
     // Ajouter un nouveau cours avec une image
     @PostMapping("/save")
-    public ResponseEntity<String> addCourseWithImage(@RequestParam("title") String title,
-                                                     @RequestParam("description") String description,
-                                                     @RequestParam("status") String status,
-                                                     @RequestParam("image") MultipartFile image) {
+    public ResponseEntity<String> addCourseWithImage(@RequestParam("courses") String coursestring,
+                                                     @RequestParam(value = "image", required = false) MultipartFile image) {
         try {
-            coursesService.addCourseWithImage(title, description, status, image);
+            Courses courses = new ObjectMapper().readValue(coursestring, Courses.class);
+            coursesService.addCourseWithImage(courses, image);
             return ResponseEntity.status(HttpStatus.CREATED).body("Le cours a été créé avec succès.");
         } catch (IOException e) {
             System.out.println(e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Une erreur s'est produite lors du téléchargement de l'image.");
         }
     }
+
 
     // Récupérer un cours par son ID
      @GetMapping("/read/{id}")
@@ -50,14 +51,13 @@ public class CoursesController {
 
        // pour mettre à jour un cours
        // Mettre à jour un cours existant
-       @PutMapping("/update/{id}")
-       public ResponseEntity<String> updateCourse(@PathVariable Long id,
-                                                  @RequestParam("title") String title,
-                                                  @RequestParam("description") String description,
-                                                  @RequestParam("status") String status,
+       @PutMapping("/update")
+       public ResponseEntity<String> updateCourse(
+                                                  @RequestParam("courses") String coursestring,
                                                   @RequestParam("image") MultipartFile image) {
            try {
-               coursesService.updateCourse(id, title, description, status, image);
+               Courses courses = new ObjectMapper().readValue(coursestring, Courses.class);
+               coursesService.updateCourse(courses, image);
                return ResponseEntity.ok().body("Le cours a été mis à jour avec succès.");
            } catch (IOException e) {
                System.out.println(e);
