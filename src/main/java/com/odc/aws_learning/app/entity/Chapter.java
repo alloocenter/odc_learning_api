@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 
 import javax.persistence.Entity;
 import javax.persistence.Lob;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @EqualsAndHashCode(callSuper = true)
@@ -16,4 +17,6 @@ public class Chapter extends BaseEntity {
     private String title;
     @Lob
     private String description;
+    @ManyToOne
+    private Courses course;
 }
