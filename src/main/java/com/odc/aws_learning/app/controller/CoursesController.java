@@ -18,7 +18,7 @@ public class CoursesController {
         return coursesService.saveCourses(courses);
     }
 
-    @GetMapping("/ger-all")
+    @GetMapping("/get-all")
     public CResponse<?> getAll() {
         return coursesService.getAll();
     }
