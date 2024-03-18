@@ -61,7 +61,7 @@ public class CoursesController {
                return ResponseEntity.ok().body("Le cours a été mis à jour avec succès.");
            } catch (IOException e) {
                System.out.println(e);
-               return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Une erreur s'est produite lors du téléchargement de la nouvelle image.");
+               return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Une erreur s'est produite lors de la modification.");
            }
        }
 
