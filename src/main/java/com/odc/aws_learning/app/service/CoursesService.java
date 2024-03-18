@@ -62,7 +62,7 @@ public class CoursesService {
         Courses course = new Courses();
         course.setTitle(title);
         course.setDescription(description);
-        course.setStatus(status);
+
         // Enregistrer le chemin de l'image
         course.setImagePath(fileName);
 
@@ -95,7 +95,7 @@ public class CoursesService {
             // Mettre à jour les autres informations du cours
             course.setTitle(title);
             course.setDescription(description);
-            course.setStatus(status);
+
             // Enregistrer les modifications dans la base de données
             coursesRepository.save(course);
         }
