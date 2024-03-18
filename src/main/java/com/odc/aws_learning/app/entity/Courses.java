@@ -16,6 +16,5 @@ public class Courses extends BaseEntity {
     private String title;
     @Lob
     private String description;
-    private String status;
     private String imagePath;
 }

@@ -1,13 +1,12 @@
 package com.odc.aws_learning.app.constante;
 
 public class Enumeration {
-    public enum ORDER_STATUT {
-        Traitement("Traitement"),
-        Valide("Valide"),
-        Annule("Annule");
+    public enum COURSE_STATUT {
+        Learning("Learning"),
+        Valide("Valide");
         private final String desc;
 
-        ORDER_STATUT(String desc) {
+        COURSE_STATUT(String desc) {
             this.desc = desc;
         }
 
