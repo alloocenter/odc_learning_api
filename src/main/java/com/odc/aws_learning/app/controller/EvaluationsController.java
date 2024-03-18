@@ -1,7 +1,6 @@
 package com.odc.aws_learning.app.controller;
 
 
-import com.odc.aws_learning.app.entity.Evaluations;
 import com.odc.aws_learning.app.service.EvaluationsService;
 import com.odc.aws_learning.app.wrapper.Quiz_Answer;
 import com.odc.aws_learning.base.response.CResponse;
