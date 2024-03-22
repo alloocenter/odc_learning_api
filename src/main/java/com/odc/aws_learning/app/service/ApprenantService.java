@@ -15,14 +15,13 @@ public class ApprenantService {
         this.apprenantRepository = apprenantRepository;
     }
 
-    public CResponse<?> saveApprenant(Apprenant apprenant){
+    public CResponse<?> saveApprenant(Apprenant apprenant) {
         try {
             Apprenant apprenant1 = apprenantRepository.save(apprenant);
             return CResponse.success(apprenant1,"Apprenant enregistré avec succès");
         }
         catch (Exception e){
             return CResponse.error("Erreur d'enregistrement");
-
         }
     }
     public CResponse<?> getAll(){

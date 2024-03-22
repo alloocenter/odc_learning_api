@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CohorteService {
@@ -18,18 +19,23 @@ public class CohorteService {
         this.cohorteRepository = cohorteRepository;
     }
 
-    public List<Cohorte> getAllCohortes() {
-        return cohorteRepository.findAll();
+    public CResponse<?> getAllCohortes() {
+        List<Cohorte> cohortes = cohorteRepository.findAll();
+        return CResponse.success(cohortes, "Cohortes");
     }
 
-    public Cohorte getCohorteById(Long id) {
-        return cohorteRepository.findById(id).orElse(null);
+    public CResponse<?> getCohorteById(Long id) {
+        Optional<Cohorte> cohorteOptional = cohorteRepository.findById(id);
+        if (cohorteOptional.isPresent()) {
+            return CResponse.success(cohorteOptional.get());
+        }
+        return CResponse.error("Cette cohorte est introuvable");
     }
 
     public CResponse<?> createCohorte(Cohorte cohorte) {
         try {
             Cohorte cohorte1 = cohorteRepository.save(cohorte);
-            return CResponse.success(cohorte1, "Questions enregistré avec succès");
+            return CResponse.success(cohorte1, "Cohorte enregistrée avec succès");
         }catch (Exception e){
             System.out.println(e);
             return CResponse.error("Erreur d'enregistrement");
@@ -39,14 +45,14 @@ public class CohorteService {
     }
 
     public CResponse<?> updateCohorte(Cohorte updatedCohorte) {
-        Cohorte existingCohorte = getCohorteById(updatedCohorte.getId());
         try {
-            if (existingCohorte != null) {
-                existingCohorte.setNom(updatedCohorte.getNom());
-                existingCohorte.setDescription(updatedCohorte.getDescription());
-                existingCohorte.setDateDebut(updatedCohorte.getDateDebut());
-                existingCohorte.setDateFin(updatedCohorte.getDateFin());
-                 cohorteRepository.save(existingCohorte);
+            Optional<Cohorte> cohorteOptional = cohorteRepository.findById(updatedCohorte.getId());
+            if (cohorteOptional.isPresent()) {
+                cohorteOptional.get().setNom(updatedCohorte.getNom());
+                cohorteOptional.get().setDescription(updatedCohorte.getDescription());
+                cohorteOptional.get().setDateDebut(updatedCohorte.getDateDebut());
+                cohorteOptional.get().setDateFin(updatedCohorte.getDateFin());
+                 cohorteRepository.save(cohorteOptional.get());
         }
         }catch (IOException e){
             System.out.println(e);

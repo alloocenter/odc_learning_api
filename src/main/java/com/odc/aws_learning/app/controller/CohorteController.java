@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequestMapping("/cohorte")
 @RestController
@@ -23,23 +24,18 @@ public class CohorteController {
     }
 
     @GetMapping("/read")
-    public List<Cohorte> getAllCohortes() {
+    public CResponse<?> getAllCohortes() {
         return cohorteService.getAllCohortes();
     }
 
-    @GetMapping("/reda/{id}")
-    public ResponseEntity<Cohorte> getCohorteById(@PathVariable Long id) {
-        Cohorte cohorte = cohorteService.getCohorteById(id);
-        if (cohorte != null) {
-            return ResponseEntity.ok().body(cohorte);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    @GetMapping("/read/{id}")
+    public CResponse<?> getCohorteById(@PathVariable Long id) {
+        return cohorteService.getCohorteById(id);
+
     }
 
     @PostMapping("/save")
     public CResponse<?> createCohorte(@RequestBody Cohorte cohorte) {
-
            return cohorteService.createCohorte(cohorte);
 
     }

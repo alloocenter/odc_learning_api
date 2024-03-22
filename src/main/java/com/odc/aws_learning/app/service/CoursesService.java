@@ -88,41 +88,44 @@ public class CoursesService {
     }
 
     // Récupérer un cours par son ID
-   public Courses getCourseById(Long id) {
+   public CResponse<?> getCourseById(Long id) {
         Optional<Courses> optionalCourse = coursesRepository.findById(id);
-        return optionalCourse.orElse(null);
+        if (optionalCourse.isPresent()) {
+            return CResponse.success(optionalCourse.get(), "Cours");
+        }
+        return CResponse.error("Ce cours est introuvable");
     }
 
     // Mettre à jour un cours existant
     public void updateCourse(Courses courses, MultipartFile image) throws IOException {
-        Courses existingCourse = getCourseById(courses.getId());
-        if (existingCourse != null) {
+       Optional<Courses> coursesOptional = coursesRepository.findById(courses.getId());
+        if (coursesOptional.isPresent()) {
             // Si une nouvelle image est fournie, la mettre à jour
             if (!image.isEmpty()) {
                 String fileName = UUID.randomUUID().toString() + "_" + image.getOriginalFilename();
                 String filePath = UploadLink.DOWNLOAD_LINK + File.separator + fileName;
                 Files.write(Paths.get(filePath), image.getBytes());
-                existingCourse.setImagePath(fileName);
+                coursesOptional.get().setImagePath(fileName);
             }
             // Mettre à jour les autres informations du cours
-            existingCourse.setTitle(courses.getTitle());
-            existingCourse.setDescription(courses.getDescription());
+            coursesOptional.get().setTitle(courses.getTitle());
+            coursesOptional.get().setDescription(courses.getDescription());
 
             // Enregistrer les modifications dans la base de données
-            coursesRepository.save(existingCourse);
+            coursesRepository.save(coursesOptional.get());
         }
     }
 
     // Supprimer un cours par son ID
     public boolean deleteCourse(Long id) {
-        Courses course = getCourseById(id);
-        if (course != null) {
+        Optional<Courses> coursesOptional = coursesRepository.findById(id);
+        if (coursesOptional.isPresent()) {
             // Supprimer le fichier image associé
-            String filePath = UploadLink.DOWNLOAD_LINK + File.separator + course.getImagePath();
+            String filePath = UploadLink.DOWNLOAD_LINK + File.separator + "cours/" + coursesOptional.get().getImagePath();
             File file = new File(filePath);
             file.delete();
             // Supprimer le cours de la base de données
-            coursesRepository.delete(course);
+            coursesRepository.delete(coursesOptional.get());
             return true;
         }
         return false;

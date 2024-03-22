@@ -27,7 +27,7 @@ public class SendEmailService {
             // default = text/plain
             //helper.setText("Check attachment for image!");
 
-            helper.setText(mailTemplatePassword(message), true);
+            helper.setText(message, true);
             javaMailSender.send(msg);
             System.out.println("end sending...");
 
@@ -36,7 +36,7 @@ public class SendEmailService {
         }
     }
 
-    public String mailTemplatePassword(String confirmationCode) {
+    public String mailTemplateVerificationCode(String confirmationCode) {
         return "<div style=\"border: 1px grey solid; border-radius: 10px; padding: 20px; text-align: center\">\n" +
                 "  <h1 style=\"color: #5e9ca0;'\">CONNEXION À Orange Digital Learning</h1>\n" +
                 " <img style=\"height: 100px;\" class=\"welcomeImg\" src=\"https://firebasestorage.googleapis.com/v0/b/logis-admin.appspot.com/o/icon.png?alt=media&token=597c6a6b-29a9-466a-9d69-fe9dbd52fe52\" alt=\"\">" +
@@ -46,6 +46,22 @@ public class SendEmailService {
                 "\n" +
                 "<p>Votre code de validation pour Orange Digital Learning est le suivant:</p>\n" +
                 "<h2 style=\"color: #2e6c80;\">"+confirmationCode+"</h2>\n" +
+                "</div>";
+    }
+
+    public String mailTemplatePassword(String password) {
+        return "<div style=\"border: 1px grey solid; border-radius: 10px; padding: 20px; text-align: center\">\n" +
+                "  <h1 style=\"color: #5e9ca0;'\">CONNEXION À Orange Digital Learning</h1>\n" +
+                " <img style=\"height: 100px;\" class=\"welcomeImg\" src=\"https://firebasestorage.googleapis.com/v0/b/odclearning-9bd7a.appspot.com/o/ODLLOGO.png?alt=media&token=1956b05e-3f2d-4885-9a11-df035976b31b\" alt=\"\">" +
+                "  <div style=\"border-bottom: 1px grey solid\">\n" +
+                "    \n" +
+                "  </div>\n" +
+                "\n" +
+                "<p>Votre mot de passe pour Orange Digital Learning est le suivant:</p>\n" +
+                "<h2 style=\"color: #2e6c80;\">"+password+"</h2>\n" +
+                "<br>" +
+                "<br>" +
+                "<h2 style=\"color: #2e6c80;\"> <i>NB: Veuillez le modifier après la première connexion</i> </h2>\n" +
                 "</div>";
     }
 }

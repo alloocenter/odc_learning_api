@@ -37,13 +37,8 @@ public class CoursesController {
 
     // Récupérer un cours par son ID
      @GetMapping("/read/{id}")
-    public ResponseEntity<Courses> getCourseById(@PathVariable Long id) {
-        Courses course = coursesService.getCourseById(id);
-        if (course != null) {
-            return ResponseEntity.ok().body(course);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public CResponse<?> getCourseById(@PathVariable Long id) {
+        return coursesService.getCourseById(id);
     }
 
        // pour mettre à jour un cours

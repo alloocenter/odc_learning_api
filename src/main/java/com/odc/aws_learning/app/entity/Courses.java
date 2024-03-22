@@ -21,6 +21,7 @@ public class Courses extends BaseEntity {
     @Lob
     private String description;
     private String imagePath;
+    private Integer duration;
     @ManyToOne
     private Categorie categorie;
 }
