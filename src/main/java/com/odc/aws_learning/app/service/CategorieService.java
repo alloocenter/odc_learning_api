@@ -19,8 +19,9 @@ public class CategorieService {
 
 
 
-    public List<Categorie> getAllCategories() {
-        return categorieRepository.findAll();
+    public CResponse<?> getAllCategories() {
+        List<Categorie> categories = categorieRepository.findAll();
+        return CResponse.success(categories);
     }
 
     public Categorie getCategoryById(Long id) {

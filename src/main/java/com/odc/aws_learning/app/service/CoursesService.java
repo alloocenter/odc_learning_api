@@ -1,9 +1,16 @@
 package com.odc.aws_learning.app.service;
 
+import com.odc.aws_learning.app.constante.UploadLink;
+import com.odc.aws_learning.app.entity.Categorie;
 import com.odc.aws_learning.app.entity.Courses;
+import com.odc.aws_learning.app.repository.CategorieRepository;
 import com.odc.aws_learning.app.repository.CoursesRepository;
 import com.odc.aws_learning.base.response.CResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,15 +29,16 @@ import java.util.UUID;
 @Service
 public class CoursesService {
     private final CoursesRepository coursesRepository;
+    private final CategorieRepository categorieRepository;
 
-    public CoursesService(CoursesRepository coursesRepository) {
+    public CoursesService(CoursesRepository coursesRepository, CategorieRepository categorieRepository) {
 
         this.coursesRepository = coursesRepository;
+        this.categorieRepository = categorieRepository;
     }
 
     // Chemin vers le dossier de téléchargement configuré dans application.properties
-    @Value("${upload.dir}")
-    private String uploadDir;
+
 
 
 
@@ -49,11 +57,13 @@ public class CoursesService {
     }*/
 
     // Ajouter un nouveau cours avec une image
-    public void addCourseWithImage(Courses courses, MultipartFile image) throws IOException {
+    public CResponse<?> addCourseWithImage(Courses courses, MultipartFile image, Long catId) throws IOException {
+        Optional<Categorie> categorieOptional = categorieRepository.findById(catId);
+        categorieOptional.ifPresent(courses::setCategorie);
         // Générer un nom de fichier unique pour éviter les conflits de noms
         String fileName = UUID.randomUUID().toString() + "_" + image.getOriginalFilename();
         // Construire le chemin complet du fichier
-        String filePath = uploadDir + File.separator + fileName;
+        String filePath = UploadLink.DOWNLOAD_LINK + File.separator + "cours/" + fileName;
 
         // Écrire les données de l'image dans le fichier
         Files.write(Paths.get(filePath), image.getBytes());
@@ -67,7 +77,9 @@ public class CoursesService {
         courses.setImagePath(fileName);
 
         // Enregistrer le cours dans la base de données
-        coursesRepository.save(courses);
+       Courses coursesSaved = coursesRepository.save(courses);
+
+       return CResponse.success(coursesSaved, "Cours enregistré avec succès");
     }
 
     // Récupérer tous les cours
@@ -88,7 +100,7 @@ public class CoursesService {
             // Si une nouvelle image est fournie, la mettre à jour
             if (!image.isEmpty()) {
                 String fileName = UUID.randomUUID().toString() + "_" + image.getOriginalFilename();
-                String filePath = uploadDir + File.separator + fileName;
+                String filePath = UploadLink.DOWNLOAD_LINK + File.separator + fileName;
                 Files.write(Paths.get(filePath), image.getBytes());
                 existingCourse.setImagePath(fileName);
             }
@@ -106,7 +118,7 @@ public class CoursesService {
         Courses course = getCourseById(id);
         if (course != null) {
             // Supprimer le fichier image associé
-            String filePath = uploadDir + File.separator + course.getImagePath();
+            String filePath = UploadLink.DOWNLOAD_LINK + File.separator + course.getImagePath();
             File file = new File(filePath);
             file.delete();
             // Supprimer le cours de la base de données
@@ -146,4 +158,15 @@ public class CoursesService {
             return CResponse.error("Erreur de récupération");
         }
     }*/
+
+    public CResponse<?> getCoursesByPage(int page, int size) {
+        try {
+            Sort defaultSort = Sort.by(Sort.Direction.DESC, "createdAt");
+            Pageable paging = PageRequest.of(page, size, defaultSort);
+            Page<Courses> courses = coursesRepository.findAllByActivate(true, paging);
+            return CResponse.success(courses);
+        } catch (Exception e) {
+            return CResponse.error("Erreur de récupération");
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package com.odc.aws_learning.app.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.odc.aws_learning.app.entity.Courses;
 import com.odc.aws_learning.app.service.CoursesService;
@@ -24,17 +25,13 @@ public class CoursesController {
     }
 
     // Ajouter un nouveau cours avec une image
-    @PostMapping("/save")
-    public ResponseEntity<String> addCourseWithImage(@RequestParam("courses") String coursestring,
-                                                     @RequestParam(value = "image", required = false) MultipartFile image) {
-        try {
-            Courses courses = new ObjectMapper().readValue(coursestring, Courses.class);
-            coursesService.addCourseWithImage(courses, image);
-            return ResponseEntity.status(HttpStatus.CREATED).body("Le cours a été créé avec succès.");
-        } catch (IOException e) {
-            System.out.println(e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Une erreur s'est produite lors du téléchargement de l'image.");
-        }
+    @PostMapping("/save/{catId}")
+    public CResponse<?> addCourseWithImage(
+            @PathVariable Long catId,
+            @RequestParam("courses") String coursestring,
+                                                     @RequestParam(value = "image", required = false) MultipartFile image) throws IOException {
+        Courses courses = new ObjectMapper().readValue(coursestring, Courses.class);
+        return coursesService.addCourseWithImage(courses, image, catId);
     }
 
 
@@ -65,9 +62,6 @@ public class CoursesController {
            }
        }
 
-
-
-
     // pour supprimer un cours
     // Supprimer un cours par son ID
     @DeleteMapping("/delete/{id}")
@@ -83,7 +77,11 @@ public class CoursesController {
     @GetMapping("/read")
     public List<Courses> getAllCourses() {
         return coursesService.getAllCourses();
+    }
 
+    @GetMapping("/page/{page}/{size}")
+    public CResponse<?> getCoursesByPage(@PathVariable int page, @PathVariable int size)  {
+        return coursesService.getCoursesByPage(page, size);
     }
 
 }

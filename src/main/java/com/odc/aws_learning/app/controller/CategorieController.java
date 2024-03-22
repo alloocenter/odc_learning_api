@@ -15,11 +15,14 @@ import java.util.List;
 @RestController
 public class CategorieController {
 
-    @Autowired
-    private CategorieService categorieService;
+    private final CategorieService categorieService;
+
+    public CategorieController(CategorieService categorieService) {
+        this.categorieService = categorieService;
+    }
 
     @GetMapping("/read")
-    public List<Categorie> getAllCategories() {
+    public CResponse<?> getAllCategories() {
         return categorieService.getAllCategories();
     }
 
@@ -34,9 +37,9 @@ public class CategorieController {
     }
 
     @PostMapping("/save")
-    public ResponseEntity<Categorie> createCategory(@RequestBody Categorie categorie) {
+    public CResponse<Categorie> createCategory(@RequestBody Categorie categorie) {
         Categorie createdCategory = categorieService.createCategorie(categorie);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdCategory);
+        return CResponse.success(createdCategory, "Categorie enregistrée");
     }
 
     @PutMapping("/update")
