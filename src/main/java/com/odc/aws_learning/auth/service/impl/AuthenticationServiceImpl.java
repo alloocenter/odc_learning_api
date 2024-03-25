@@ -2,7 +2,9 @@ package com.odc.aws_learning.auth.service.impl;
 
 import com.odc.aws_learning.app.constante.UploadLink;
 import com.odc.aws_learning.app.entity.Apprenant;
+import com.odc.aws_learning.app.entity.Cohorte;
 import com.odc.aws_learning.app.repository.ApprenantRepository;
+import com.odc.aws_learning.app.repository.CohorteRepository;
 import com.odc.aws_learning.app.service.SendEmailService;
 import com.odc.aws_learning.app.service.UploadFileService;
 import com.odc.aws_learning.auth.dao.request.SignUpRequest;
@@ -35,6 +37,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final UploadFileService uploadFileService;
     private final SendEmailService sendEmailService;
     private final ApprenantRepository apprenantRepository;
+    private final CohorteRepository cohorteRepository;
 
     @Override
     public CResponse<JwtAuthenticationResponse> signup(SignUpRequest request, MultipartFile avatar) {
@@ -99,8 +102,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
-    public CResponse<?> createLearner(Apprenant apprenant, MultipartFile photo) {
+    public CResponse<?> createLearner(Apprenant apprenant, MultipartFile photo, Long cohorteId) {
         try {
+            Optional<Cohorte> cohorteOptional = cohorteRepository.findById(cohorteId);
+            cohorteOptional.ifPresent(apprenant::setCohorte);
             String passwordGenerated = makePassword(6);
             Apprenant apprenantSaved = apprenantRepository.save(apprenant);
             User user = new User();

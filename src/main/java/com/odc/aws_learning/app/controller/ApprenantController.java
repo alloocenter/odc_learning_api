@@ -23,5 +23,10 @@ public class ApprenantController {
     public CResponse<?> getAll() {
         return apprenantService.getAll();
     }
+
+    @GetMapping("/get-by-cohorte/{cohorteId}/{page}/{size}")
+    public CResponse<?> getByCohorte(@PathVariable Long cohorteId, @PathVariable int page, @PathVariable int size) {
+        return apprenantService.getByCohorte(cohorteId, page, size);
+    }
 }
 
