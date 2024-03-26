@@ -2,6 +2,8 @@ package com.odc.aws_learning.auth.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.odc.aws_learning.app.entity.Apprenant;
+import com.odc.aws_learning.app.entity.Courses;
 import com.odc.aws_learning.auth.dao.request.SignUpRequest;
 import com.odc.aws_learning.auth.dao.request.SigninRequest;
 import com.odc.aws_learning.auth.dao.request.UpdatePass;
@@ -38,6 +40,12 @@ public class AuthenticationController {
     @PostMapping("/change-pass")
     CResponse<?> changePass(@RequestBody UpdatePass updatePass) {
         return authenticationService.updatePassword(updatePass);
+    }
+
+    @PostMapping("/create-learner")
+    CResponse<?> createLearner(@RequestParam("learner") String apprenantString, @RequestParam("photo") MultipartFile photo) throws JsonProcessingException {
+        Apprenant apprenant = new ObjectMapper().readValue(apprenantString, Apprenant.class);
+        return authenticationService.createLearner(apprenant, photo);
     }
 
     @GetMapping("/check-availability")

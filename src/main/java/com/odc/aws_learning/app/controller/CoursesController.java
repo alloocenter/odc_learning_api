@@ -1,9 +1,18 @@
 package com.odc.aws_learning.app.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.odc.aws_learning.app.entity.Courses;
 import com.odc.aws_learning.app.service.CoursesService;
 import com.odc.aws_learning.base.response.CResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
+
+import java.io.IOException;
+import java.util.List;
 
 @RequestMapping("/courses")
 @RestController
@@ -11,15 +20,63 @@ public class CoursesController {
     private final CoursesService coursesService;
 
     public CoursesController(CoursesService coursesService) {
+
         this.coursesService = coursesService;
     }
-    @PostMapping("/save")
-    public CResponse<?> saveCourses(@RequestBody Courses courses) {
-        return coursesService.saveCourses(courses);
+
+    // Ajouter un nouveau cours avec une image
+    @PostMapping("/save/{catId}")
+    public CResponse<?> addCourseWithImage(
+            @PathVariable Long catId,
+            @RequestParam("courses") String coursestring,
+                                                     @RequestParam(value = "image", required = false) MultipartFile image) throws IOException {
+        Courses courses = new ObjectMapper().readValue(coursestring, Courses.class);
+        return coursesService.addCourseWithImage(courses, image, catId);
     }
 
-    @GetMapping("/ger-all")
-    public CResponse<?> getAll() {
-        return coursesService.getAll();
+
+    // Récupérer un cours par son ID
+     @GetMapping("/read/{id}")
+    public CResponse<?> getCourseById(@PathVariable Long id) {
+        return coursesService.getCourseById(id);
     }
+
+       // pour mettre à jour un cours
+       // Mettre à jour un cours existant
+       @PutMapping("/update")
+       public ResponseEntity<String> updateCourse(
+                                                  @RequestParam("courses") String coursestring,
+                                                  @RequestParam("image") MultipartFile image) {
+           try {
+               Courses courses = new ObjectMapper().readValue(coursestring, Courses.class);
+               coursesService.updateCourse(courses, image);
+               return ResponseEntity.ok().body("Le cours a été mis à jour avec succès.");
+           } catch (IOException e) {
+               System.out.println(e);
+               return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Une erreur s'est produite lors de la modification.");
+           }
+       }
+
+    // pour supprimer un cours
+    // Supprimer un cours par son ID
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<String> deleteCourse(@PathVariable Long id) {
+        if (coursesService.deleteCourse(id)) {
+            return ResponseEntity.ok().body("Le cours a été supprimé avec succès.");
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // Récupérer tous les cours
+    @GetMapping("/read")
+    public List<Courses> getAllCourses() {
+        return coursesService.getAllCourses();
+    }
+
+    @GetMapping("/page/{page}/{size}")
+    public CResponse<?> getCoursesByPage(@PathVariable int page, @PathVariable int size)  {
+        return coursesService.getCoursesByPage(page, size);
+    }
+
 }

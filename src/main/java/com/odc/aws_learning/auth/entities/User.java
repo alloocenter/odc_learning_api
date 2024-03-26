@@ -1,6 +1,7 @@
 package com.odc.aws_learning.auth.entities;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.odc.aws_learning.app.entity.Apprenant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -32,6 +33,8 @@ public class User implements UserDetails {
     private Boolean admin;
     private Boolean activate;
     private String avatar;
+    @ManyToOne
+    private Apprenant learner;
 
 
     @Enumerated(EnumType.STRING)

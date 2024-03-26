@@ -1,6 +1,8 @@
 package com.odc.aws_learning.auth.service.impl;
 
 import com.odc.aws_learning.app.constante.UploadLink;
+import com.odc.aws_learning.app.entity.Apprenant;
+import com.odc.aws_learning.app.repository.ApprenantRepository;
 import com.odc.aws_learning.app.service.SendEmailService;
 import com.odc.aws_learning.app.service.UploadFileService;
 import com.odc.aws_learning.auth.dao.request.SignUpRequest;
@@ -32,6 +34,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final AuthenticationManager authenticationManager;
     private final UploadFileService uploadFileService;
     private final SendEmailService sendEmailService;
+    private final ApprenantRepository apprenantRepository;
 
     @Override
     public CResponse<JwtAuthenticationResponse> signup(SignUpRequest request, MultipartFile avatar) {
@@ -93,6 +96,32 @@ public class AuthenticationServiceImpl implements AuthenticationService {
            System.err.println(e);
            return CResponse.error("Erreur de création de compte");
        }
+    }
+
+    @Override
+    public CResponse<?> createLearner(Apprenant apprenant, MultipartFile photo) {
+        try {
+            String passwordGenerated = makePassword(6);
+            Apprenant apprenantSaved = apprenantRepository.save(apprenant);
+            User user = new User();
+            user.setLearner(apprenantSaved);
+            user.setAvatar(uploadFileService.uploadFile(photo, UploadLink.DOWNLOAD_LINK + "/avatar"));
+            user.setFullName(apprenantSaved.getPrenom() + " " + apprenantSaved.getNom());
+            user.setPhone(apprenantSaved.getNumero());
+            user.setEmail(apprenantSaved.getEmail());
+            user.setRole(Role.LEARNER);
+            user.setAdmin(false);
+            user.setActivate(true);
+            user.setPassword(passwordEncoder.encode(passwordGenerated));
+
+            User userSaved = userRepository.save(user);
+
+            sendEmailService.sendEmailWithAttachment(userSaved.getEmail(), sendEmailService.mailTemplatePassword(passwordGenerated), "CONNEXION À ORANGE DIGITAL LEARNING");
+
+            return CResponse.success(userSaved, "Apprenant enregistré avec succès");
+        } catch (Exception e) {
+            return CResponse.error("Erreur de création de l'apprenant");
+        }
     }
 
     @Override
