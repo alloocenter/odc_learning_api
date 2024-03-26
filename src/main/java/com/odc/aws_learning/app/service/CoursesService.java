@@ -89,11 +89,15 @@ public class CoursesService {
 
     // Récupérer un cours par son ID
    public CResponse<?> getCourseById(Long id) {
-        Optional<Courses> optionalCourse = coursesRepository.findById(id);
-        if (optionalCourse.isPresent()) {
-            return CResponse.success(optionalCourse.get(), "Cours");
-        }
-        return CResponse.error("Ce cours est introuvable");
+       try {
+           Optional<Courses> coursesOptional = coursesRepository.findById(id);
+           if (coursesOptional.isPresent()) {
+               return CResponse.success(coursesOptional.get());
+           }
+           return CResponse.error("Ce cours est introuvable");
+       } catch (Exception e) {
+           return CResponse.error("Erreur de récupération");
+       }
     }
 
     // Mettre à jour un cours existant

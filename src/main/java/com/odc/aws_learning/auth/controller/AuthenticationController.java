@@ -42,10 +42,10 @@ public class AuthenticationController {
         return authenticationService.updatePassword(updatePass);
     }
 
-    @PostMapping("/create-learner")
-    CResponse<?> createLearner(@RequestParam("learner") String apprenantString, @RequestParam("photo") MultipartFile photo) throws JsonProcessingException {
+    @PostMapping("/create-learner/{cohorteId}")
+    CResponse<?> createLearner(@RequestParam("learner") String apprenantString, @RequestParam("photo") MultipartFile photo, @PathVariable Long cohorteId) throws JsonProcessingException {
         Apprenant apprenant = new ObjectMapper().readValue(apprenantString, Apprenant.class);
-        return authenticationService.createLearner(apprenant, photo);
+        return authenticationService.createLearner(apprenant, photo, cohorteId);
     }
 
     @GetMapping("/check-availability")
