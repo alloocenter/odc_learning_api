@@ -1,5 +1,6 @@
 package com.odc.aws_learning.app.service;
 
+import com.odc.aws_learning.app.constante.UploadLink;
 import com.odc.aws_learning.app.entity.Chapter;
 import com.odc.aws_learning.app.entity.Courses;
 import com.odc.aws_learning.app.repository.ChapterRepository;
@@ -8,6 +9,7 @@ import com.odc.aws_learning.app.wrapper.ChapterAndCoursePayload;
 import com.odc.aws_learning.app.wrapper.ChapterPayload;
 import com.odc.aws_learning.base.response.CResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,16 +20,19 @@ public class ChapterService {
 
     private final ChapterRepository chapterRepository;
     private final CoursesRepository coursesRepository;
+    private final UploadFileService uploadFileService;
 
-    public ChapterService(ChapterRepository chapterRepository, CoursesRepository coursesRepository) {
+    public ChapterService(ChapterRepository chapterRepository, CoursesRepository coursesRepository, UploadFileService uploadFileService) {
         this.chapterRepository = chapterRepository;
         this.coursesRepository = coursesRepository;
+        this.uploadFileService = uploadFileService;
     }
 
-    public CResponse<?> saveChapter(ChapterAndCoursePayload chapterAndCoursePayload) {
+    public CResponse<?> saveChapter(ChapterAndCoursePayload chapterAndCoursePayload, MultipartFile pdfFile) {
         try {
              Optional<Courses> coursesOptional = coursesRepository.findById(chapterAndCoursePayload.getCourseId());
             if (coursesOptional.isPresent()) {
+                removeOldChpterToCourse(chapterAndCoursePayload.getCourseId());
                 coursesOptional.get().setCourseType(chapterAndCoursePayload.courseType);
                 coursesRepository.save(coursesOptional.get());
                 if(!chapterAndCoursePayload.getChapters().isEmpty()) {
@@ -40,8 +45,15 @@ public class ChapterService {
                         chapterList.add(chapterToSave);
                     });
                     List<Chapter> chapterListSaved = chapterRepository.saveAll(chapterList);
-                    return CResponse.success(chapterListSaved.size(), "Chapitres enregistré avec succès");
+                    return CResponse.success(chapterListSaved.size(), "Chapitres enregistrés avec succès");
                 }
+
+                if (pdfFile != null) {
+                    Chapter chapter = new Chapter();
+                    chapter.setCourse(coursesOptional.get());
+                    chapter.setPdfPath(uploadFileService.uploadFile(pdfFile, UploadLink.DOWNLOAD_LINK + "/cours"));
+                }
+
                 return CResponse.error("Attention, la liste des chapitres est vide");
 
             }
@@ -49,6 +61,16 @@ public class ChapterService {
 
         } catch (Exception e) {
             return CResponse.error("Error d'enregistrement");
+        }
+    }
+
+    void removeOldChpterToCourse(Long courseId) {
+        List<Chapter> chapters = chapterRepository.findAllByActivateAndCourseId(true, courseId);
+        if (!chapters.isEmpty()) {
+            chapters.forEach(chapter -> {
+                chapter.setCourse(null);
+                chapterRepository.save(chapter);
+            });
         }
     }
 
