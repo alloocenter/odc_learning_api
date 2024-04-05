@@ -11,6 +11,7 @@ import com.odc.aws_learning.base.response.CResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -42,17 +43,26 @@ public class ChapterService {
                         chapterToSave.setCourse(coursesOptional.get());
                         chapterToSave.setDescription(chapter.getDescription());
                         chapterToSave.setTitle(chapter.getTitle());
+                        chapterToSave.setChapterLink(chapter.getChapterLink());
+                        if (pdfFile != null) {
+                            System.err.println("PDF: " + pdfFile.getOriginalFilename());
+                            try {
+                                chapterToSave.setPdfPath(uploadFileService.uploadFile(pdfFile, UploadLink.DOWNLOAD_LINK + "/cours"));
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
                         chapterList.add(chapterToSave);
                     });
                     List<Chapter> chapterListSaved = chapterRepository.saveAll(chapterList);
                     return CResponse.success(chapterListSaved.size(), "Chapitres enregistrés avec succès");
                 }
 
-                if (pdfFile != null) {
-                    Chapter chapter = new Chapter();
-                    chapter.setCourse(coursesOptional.get());
-                    chapter.setPdfPath(uploadFileService.uploadFile(pdfFile, UploadLink.DOWNLOAD_LINK + "/cours"));
-                }
+//                if (pdfFile != null) {
+//                    Chapter chapter = new Chapter();
+//                    chapter.setCourse(coursesOptional.get());
+//                    chapter.setPdfPath(uploadFileService.uploadFile(pdfFile, UploadLink.DOWNLOAD_LINK + "/cours"));
+//                }
 
                 return CResponse.error("Attention, la liste des chapitres est vide");
 

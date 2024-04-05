@@ -21,7 +21,7 @@ public class ChapterController {
         this.chapterService = chapterService;
     }
     @PostMapping("/save")
-    public CResponse<?> saveChapter(@RequestBody String chapterAndCoursePayloadsString,
+    public CResponse<?> saveChapter(@RequestParam("chapter") String chapterAndCoursePayloadsString,
                                     @RequestParam(value = "pdfFile", required = false) MultipartFile pdfFile) throws JsonProcessingException {
         ChapterAndCoursePayload chapterAndCoursePayload = new ObjectMapper().readValue(chapterAndCoursePayloadsString, ChapterAndCoursePayload.class);
         return chapterService.saveChapter(chapterAndCoursePayload, pdfFile);
