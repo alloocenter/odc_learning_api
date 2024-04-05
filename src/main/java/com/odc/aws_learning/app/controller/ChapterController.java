@@ -2,9 +2,12 @@ package com.odc.aws_learning.app.controller;
 
 
 import com.odc.aws_learning.app.service.ChapterService;
+import com.odc.aws_learning.app.wrapper.ChapterAndCoursePayload;
 import com.odc.aws_learning.app.wrapper.ChapterPayload;
 import com.odc.aws_learning.base.response.CResponse;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RequestMapping("/chapters")
@@ -16,8 +19,13 @@ public class ChapterController {
         this.chapterService = chapterService;
     }
     @PostMapping("/save")
-    public CResponse<?> saveChapter(@RequestBody ChapterPayload chapterPayload) {
-        return chapterService.saveChapter(chapterPayload);
+    public CResponse<?> saveChapter(@RequestBody ChapterAndCoursePayload chapterAndCoursePayloads) {
+        return chapterService.saveChapter(chapterAndCoursePayloads);
+    }
+
+    @GetMapping("/course/{courseId}")
+    public CResponse<?> getChaptersByCourse(@PathVariable Long courseId) {
+        return chapterService.getChaptersByCourse(courseId);
     }
 
 //    @GetMapping("/get-all")
