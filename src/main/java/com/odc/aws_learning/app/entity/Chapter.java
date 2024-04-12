@@ -17,6 +17,8 @@ public class Chapter extends BaseEntity {
     private String title;
     @Lob
     private String description;
+    private String pdfPath;
+    private String chapterLink;
     @ManyToOne
     private Courses course;
 }
