@@ -1,4 +1,4 @@
-package com.odc.aws_learning.base.response.utils;
+package com.odc.aws_learning.auth.base.response.utils;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

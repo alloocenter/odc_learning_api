@@ -1,11 +1,9 @@
 package com.odc.aws_learning.app.entity;
 
 import com.odc.aws_learning.app.constante.COURSE_TYPE;
-import com.odc.aws_learning.base.entity.BaseEntity;
-import lombok.AllArgsConstructor;
+import com.odc.aws_learning.auth.base.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
 
 import javax.persistence.Entity;
 import javax.persistence.Lob;

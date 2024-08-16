@@ -1,7 +1,7 @@
 package com.odc.aws_learning.auth.controller;
 
 import com.odc.aws_learning.auth.service.UserService;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

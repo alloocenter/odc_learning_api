@@ -3,7 +3,7 @@ package com.odc.aws_learning.app.service;
 
 import com.odc.aws_learning.app.entity.Questions;
 import com.odc.aws_learning.app.repository.QuestionsRepository;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

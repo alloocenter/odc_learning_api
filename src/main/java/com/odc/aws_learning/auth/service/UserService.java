@@ -1,6 +1,6 @@
 package com.odc.aws_learning.auth.service;
 
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 public interface UserService {

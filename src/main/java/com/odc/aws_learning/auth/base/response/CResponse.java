@@ -1,4 +1,4 @@
-package com.odc.aws_learning.base.response;
+package com.odc.aws_learning.auth.base.response;
 
 import lombok.Data;
 import org.springframework.http.ResponseEntity;

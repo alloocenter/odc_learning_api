@@ -4,7 +4,7 @@ import com.odc.aws_learning.app.entity.Apprenant;
 import com.odc.aws_learning.app.entity.Cohorte;
 import com.odc.aws_learning.app.repository.ApprenantRepository;
 import com.odc.aws_learning.app.repository.CohorteRepository;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

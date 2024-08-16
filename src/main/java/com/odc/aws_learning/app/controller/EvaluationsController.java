@@ -3,7 +3,7 @@ package com.odc.aws_learning.app.controller;
 
 import com.odc.aws_learning.app.service.EvaluationsService;
 import com.odc.aws_learning.app.wrapper.Quiz_Answer;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.web.bind.annotation.*;
 
 @RequestMapping("/evaluations")

@@ -1,4 +1,4 @@
-package com.odc.aws_learning.base.response.utils;
+package com.odc.aws_learning.auth.base.response.utils;
 
 public class Enumeration {
 

@@ -6,8 +6,7 @@ import com.odc.aws_learning.app.entity.Courses;
 import com.odc.aws_learning.app.repository.ChapterRepository;
 import com.odc.aws_learning.app.repository.CoursesRepository;
 import com.odc.aws_learning.app.wrapper.ChapterAndCoursePayload;
-import com.odc.aws_learning.app.wrapper.ChapterPayload;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 

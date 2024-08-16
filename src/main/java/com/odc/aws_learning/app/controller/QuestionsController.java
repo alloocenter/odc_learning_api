@@ -2,7 +2,7 @@ package com.odc.aws_learning.app.controller;
 
 import com.odc.aws_learning.app.entity.Questions;
 import com.odc.aws_learning.app.service.QuestionsService;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.web.bind.annotation.*;
 
 @RequestMapping("/questions")

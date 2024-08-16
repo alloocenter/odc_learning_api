@@ -2,7 +2,7 @@ package com.odc.aws_learning.app.entity;
 
 import com.odc.aws_learning.app.constante.Enumeration;
 import com.odc.aws_learning.auth.entities.User;
-import com.odc.aws_learning.base.entity.BaseEntity;
+import com.odc.aws_learning.auth.base.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

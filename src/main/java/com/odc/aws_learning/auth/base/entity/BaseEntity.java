@@ -1,4 +1,4 @@
-package com.odc.aws_learning.base.entity;
+package com.odc.aws_learning.auth.base.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;

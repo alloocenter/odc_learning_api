@@ -7,7 +7,7 @@ import com.odc.aws_learning.app.repository.LearnerChapterRepository;
 import com.odc.aws_learning.app.wrapper.ValidateChapter;
 import com.odc.aws_learning.auth.entities.User;
 import com.odc.aws_learning.auth.repository.UserRepository;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;

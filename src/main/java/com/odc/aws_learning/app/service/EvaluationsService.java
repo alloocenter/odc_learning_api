@@ -6,7 +6,7 @@ import com.odc.aws_learning.app.repository.EvaluationsRepository;
 import com.odc.aws_learning.app.repository.QuestionsRepository;
 import com.odc.aws_learning.app.repository.ReponsesRepository;
 import com.odc.aws_learning.app.wrapper.Quiz_Answer;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

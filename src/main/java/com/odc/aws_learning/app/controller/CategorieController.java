@@ -2,14 +2,10 @@ package com.odc.aws_learning.app.controller;
 
 import com.odc.aws_learning.app.entity.Categorie;
 import com.odc.aws_learning.app.service.CategorieService;
-import com.odc.aws_learning.base.response.CResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.io.IOException;
-import java.util.List;
 
 @RequestMapping("/categorie")
 @RestController

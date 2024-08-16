@@ -2,15 +2,8 @@ package com.odc.aws_learning.app.controller;
 
 import com.odc.aws_learning.app.entity.Cohorte;
 import com.odc.aws_learning.app.service.CohorteService;
-import com.odc.aws_learning.base.response.CResponse;
-import io.jsonwebtoken.io.IOException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
 
 @RequestMapping("/cohorte")
 @RestController

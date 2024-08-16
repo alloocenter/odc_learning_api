@@ -5,7 +5,7 @@ import com.odc.aws_learning.app.entity.Evaluations;
 import com.odc.aws_learning.app.entity.InfoTest;
 import com.odc.aws_learning.app.repository.*;
 import com.odc.aws_learning.app.wrapper.Evaluations_QuestionsReponses;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

@@ -2,9 +2,8 @@ package com.odc.aws_learning.app.service;
 
 import com.odc.aws_learning.app.entity.Cohorte;
 import com.odc.aws_learning.app.repository.CohorteRepository;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import io.jsonwebtoken.io.IOException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.odc.aws_learning.base.entity;
+package com.odc.aws_learning.auth.base.entity;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

@@ -5,7 +5,7 @@ import com.odc.aws_learning.auth.dao.request.SignUpRequest;
 import com.odc.aws_learning.auth.dao.request.SigninRequest;
 import com.odc.aws_learning.auth.dao.request.UpdatePass;
 import com.odc.aws_learning.auth.dao.response.JwtAuthenticationResponse;
-import com.odc.aws_learning.base.response.CResponse;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface AuthenticationService {
