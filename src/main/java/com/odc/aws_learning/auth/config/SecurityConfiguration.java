@@ -32,7 +32,8 @@ public class SecurityConfiguration {
                                 SecurityConstants.AUTH_LOGIN_URL,
                                 SecurityConstants.DOWNLOAD_URL,
                                 SecurityConstants.CONTACT_URL,
-                                SecurityConstants.CHECK_USER_URL
+                                SecurityConstants.CHECK_USER_URL,
+                                SecurityConstants.CONFIG_URL
                                 )
                         .permitAll().anyRequest().authenticated())
                 .sessionManagement(manager -> manager.sessionCreationPolicy(STATELESS))

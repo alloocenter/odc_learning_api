@@ -23,10 +23,9 @@ public class ConfigurationController {
     }
 
 
-    @GetMapping
-    public ResponseEntity<ConfigurationDto> getConfiguration() {
-        ConfigurationDto configDto = configurationService.getConfiguration();
-        return ResponseEntity.ok(configDto);
+    @GetMapping("/get-config")
+    public CResponse<?> getConfiguration() {
+        return configurationService.getConfiguration();
     }
 
     @PostMapping("/update")

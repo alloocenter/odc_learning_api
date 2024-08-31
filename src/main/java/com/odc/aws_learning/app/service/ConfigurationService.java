@@ -28,10 +28,10 @@ public class ConfigurationService {
 
 
 
-    public ConfigurationDto getConfiguration() {
+    public CResponse<?> getConfiguration() {
         // Récupérer la dernière configuration
         Configuration config = configurationRepository.findTopByOrderByIdDesc();
-        return convertToDto(config);
+        return CResponse.success(convertToDto(config), "Configuration");
     }
 
     public CResponse<?> updateConfiguration(String homepageText, MultipartFile homepageImage, MultipartFile loginImage) {
@@ -60,7 +60,7 @@ public class ConfigurationService {
 
     private String saveFile(MultipartFile file) {
         // Créer le répertoire de stockage s'il n'existe pas
-        File directory = new File(UploadLink.DOWNLOAD_LINK);
+        File directory = new File(UploadLink.DOWNLOAD_LINK + "/config");
         if (!directory.exists()) {
             directory.mkdirs();
         }
@@ -68,7 +68,7 @@ public class ConfigurationService {
         // Générer un nom unique pour le fichier
         String originalFilename = file.getOriginalFilename();
         String fileName = UUID.randomUUID() + "_" + originalFilename;
-        Path filePath = Paths.get(UploadLink.DOWNLOAD_LINK, fileName);
+        Path filePath = Paths.get(UploadLink.DOWNLOAD_LINK + "/config", fileName);
 
         try {
             // Sauvegarder le fichier sur le serveur
