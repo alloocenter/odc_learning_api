@@ -1,5 +1,6 @@
 package com.odc.aws_learning.app.entity;
 
+import com.odc.aws_learning.auth.base.entity.BaseEntity;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,11 +13,9 @@ import javax.persistence.*;
 @Getter
 @Setter
 @Entity
-public class Configuration{
+public class Configuration extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Lob
     private String homepageText;
 
     private String homepageImageUrl;

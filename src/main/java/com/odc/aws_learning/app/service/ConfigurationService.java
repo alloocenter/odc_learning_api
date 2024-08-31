@@ -4,6 +4,7 @@ import com.odc.aws_learning.app.constante.UploadLink;
 import com.odc.aws_learning.app.repository.ConfigurationRepository;
 import com.odc.aws_learning.app.entity.Configuration;
 import com.odc.aws_learning.app.wrapper.ConfigurationDto;
+import com.odc.aws_learning.auth.base.response.CResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,13 +34,15 @@ public class ConfigurationService {
         return convertToDto(config);
     }
 
-    public void updateConfiguration(String homepageText, MultipartFile homepageImage, MultipartFile loginImage) {
+    public CResponse<?> updateConfiguration(String homepageText, MultipartFile homepageImage, MultipartFile loginImage) {
         Configuration config = configurationRepository.findTopByOrderByIdDesc();
         if (config == null) {
             config = new Configuration();
         }
 
-        config.setHomepageText(homepageText);
+        if (homepageText != null && !homepageText.isEmpty()) {
+            config.setHomepageText(homepageText);
+        }
 
         if (homepageImage != null && !homepageImage.isEmpty()) {
             String homepageImageUrl = saveFile(homepageImage);
@@ -51,7 +54,8 @@ public class ConfigurationService {
             config.setLoginImageUrl(loginImageUrl);
         }
 
-        configurationRepository.save(config);
+        Configuration configurationSaved = configurationRepository.save(config);
+        return CResponse.success(configurationSaved, "Configuration mise a jour");
     }
 
     private String saveFile(MultipartFile file) {
