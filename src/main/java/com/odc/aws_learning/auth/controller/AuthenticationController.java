@@ -52,3 +52,11 @@ public class AuthenticationController {
         return "ATK Rest Api works fine";
     }
 }
+
+
+
+//@PostMapping("/create-client")
+//CResponse<?> createClient(@RequestParam("customer") String clientString, @RequestParam("photo") MultipartFile photo) throws JsonProcessingException {
+//    Client client = new ObjectMapper().readValue(clientString, Apprenant.class);
+//    return authenticationService.createClient(client, photo);
+//}
